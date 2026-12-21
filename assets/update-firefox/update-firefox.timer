@@ -1,0 +1,13 @@
+# ~/.config/systemd/user/update-firefox.timer
+
+[Unit]
+Description=Daily Firefox packaging update
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30m
+Unit=update-firefox.service
+
+[Install]
+WantedBy=timers.target

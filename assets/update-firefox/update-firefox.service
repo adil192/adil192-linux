@@ -1,0 +1,8 @@
+# ~/.config/systemd/user/update-firefox.service
+
+[Unit]
+Description=Update firefox-packaging repo
+
+[Service]
+Type=oneshot
+ExecStart=/home/ahann/Documents/GitHub/adil192-linux/assets/update-firefox/update-firefox.sh
