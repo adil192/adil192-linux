@@ -15,7 +15,6 @@ for SUPPLY in /sys/class/power_supply/*; do
         break
     fi
 done
-
 if [[ "$AC_ONLINE" != true ]]; then
     echo "Skipping firefox-packaging update: AC power is disconnected."
     exit 0
@@ -29,6 +28,15 @@ if [[ -n "$(git status --porcelain)" ]]; then
     exit 1
 fi
 
+echo "Fetching upstream..."
+git fetch upstream
+
+# Skip if upstream hasn't changed.
+if git merge-base --is-ancestor upstream/f45 HEAD; then
+    echo "Skipping update: already up to date with upstream/f45."
+    exit 0
+fi
+
 # Remove the Release bump commit since it will cause a rebase conflict.
 EXPECTED_COMMIT="Bump release to 9"
 ACTUAL_COMMIT=$(git log -1 --format=%s)
@@ -36,12 +44,8 @@ if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
     echo "Aborting: expected '$EXPECTED_COMMIT', found '$ACTUAL_COMMIT'."
     exit 1
 fi
-
 echo "Removing '$EXPECTED_COMMIT' commit..."
 git reset --hard HEAD~1
-
-echo "Fetching upstream..."
-git fetch upstream
 
 echo "Rebasing onto upstream/f45..."
 if ! git rebase upstream/f45; then
